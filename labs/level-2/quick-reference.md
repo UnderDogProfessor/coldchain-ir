@@ -159,6 +159,21 @@ machine is ready.
    Look for `10.20.99.50/16`, then replies from FS01. Kali attacks **only**
    while it's on Rimeport. To put it back on NAT, go back to **kali-nat**.
 
+## Turn on file share auditing (from Lab 9)
+
+On **FS01**, as `RIMEPORT\responder`, in **Windows PowerShell (Admin)**. Look
+first, then turn both on, then check:
+
+```
+auditpol /get /category:"Object Access"
+auditpol /set /subcategory:"File Share" /success:enable /failure:enable
+auditpol /set /subcategory:"Detailed File Share" /success:enable /failure:enable
+auditpol /get /subcategory:"File Share","Detailed File Share"
+```
+
+Both should say **Success and Failure**. Going back to **rimeport-ready** turns
+them off again, so turn them on after every revert in a lab that needs them.
+
 ## Collect a machine's Security log
 
 On the machine, as `RIMEPORT\responder`, in **Windows PowerShell (Admin)**.

@@ -458,8 +458,8 @@ Spoilers, so finish the lab first.
 
 **Tool bench:** add your comparison to the [tool bench](../tool-bench.md).
 
-**Next:** Lab 9: Who touched the files, coming next. It turns on file share
-auditing and finds out what was opened.
+**Next:** [Lab 9: Who touched the files](09-who-touched-the-files.md). It turns
+on file share auditing and finds out what was opened.
 
 ## Sources
 
