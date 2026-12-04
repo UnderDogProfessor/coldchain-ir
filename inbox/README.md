@@ -27,12 +27,10 @@ fine):
 - `notes/level-1/02-someone-is-guessing-passwords.md`
 - `notes/level-1/03-a-new-account-appeared.md`
 
-Saving the file doesn't publish it. Only a commit and push does, and that
-happens after Claude has read it.
+Saving the file doesn't publish it. Only a commit and push does, after the
+notes have been reviewed.
 
 ## When you're done with a lab
 
-Tell Claude "Lab N is ready". Claude reads your notes and the files in this
-folder (including `.evtx` exports, directly, so you don't need to paste
-records), tidies the wording, copies the screenshots and evidence you want
-shared into `notes/`, and commits.
+Review your notes and the files in this folder, tidy the wording, copy the
+screenshots and evidence you want shared into `notes/`, and commit.

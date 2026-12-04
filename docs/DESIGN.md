@@ -596,27 +596,7 @@ fast, and what it cost.
 
 ---
 
-## 12. The agent crew
-
-There are two kinds of agents. The **build crew** helps write the lab. The
-**cast** runs inside the lab for learners. A human approves everything that
-ships.
-
-### 12.1 Build crew (Claude Code subagents in `.claude/agents/`)
-
-| Agent | Owns | Never |
-|---|---|---|
-| `scenario-architect` | Drafts scenarios and source registry entries from public primary sources it has opened | Cites a source it couldn't open, or invents tradecraft the sources don't describe |
-| `world-keeper` | Rimeport canon: personas, systems, history. Checks continuity across episodes. | Changes canon without bumping the world version |
-| `range-engineer` | Packer templates, `CCRange`, profile settings, golden-image tests | Adds Defender exclusions or plumbing that the docs don't name |
-| `artifact-verifier` | `engine/verify`. Turns every realism bug into a new check. | Weakens a check to get a pack to pass |
-| `grader-smith` | Questions, normalizers, fact extractors, answerability | Writes a question without `evidenced_by` |
-| `release-steward` | Changelog, docs, issue triage, release checklist, pack publishing | Publishes anything without the owner's approval |
-
-Everything the crew writes is a draft until the owner approves it. Scenario
-files carry `draft: true` until then.
-
-### 12.2 Cast (inside the lab, optional, learner's own API key)
+## 12. The cast (inside the lab, optional, learner's own API key)
 
 | Role | Tier | Does | Guardrails |
 |---|---|---|---|
@@ -624,8 +604,7 @@ files carry `draft: true` until then.
 | Stakeholders | 5 | CEO, general counsel, VP Operations, communications lead, the insurer's breach coach, a key customer | Fictional people only. Each has goals, a limit on what they know, and pressure points. Scored on timeliness, accuracy, no overclaiming, and clear decision requests. |
 | Report coach | 1+ | Reviews the learner's incident report against `rubrics/report.yaml` and the unsealed answers | Runs only after grading. Gives feedback, not answers. |
 
-The cast is pluggable across model providers, with Claude as the default. No
-tier requires it.
+The cast is pluggable across model providers. No tier requires it.
 
 ---
 
@@ -655,7 +634,6 @@ tier requires it.
 ```
 coldchain-ir/
   README.md
-  CLAUDE.md               rules for agents working here
   docs/DESIGN.md          this file
   world/                  Rimeport canon: org, sites, personas/, systems, history
   scenarios/s1/           episode YAML, briefings/, debriefs/
@@ -666,7 +644,6 @@ coldchain-ir/
   adversary/              emulation agent, reaction state machine
   cast/                   stakeholders, operator, coach (optional)
   rubrics/                report and Tier 5 rubrics
-  .claude/agents/         build crew
   .github/workflows/      schema, lint, grader and verifier tests
 ```
 
@@ -696,7 +673,7 @@ Writeups category.
 | D3 | Backup product for BKP01: the commercial free tier attackers actually target, or open source | v0.4 | Follow the sources: CISA names Veeam [R11]. Check the free edition's license terms first. |
 | D4 | Products behind `managed` and `instrumented` | v0.2 | Undecided |
 | D5 | Emulation agent: Caldera's agent, or a small range-locked agent that only runs signed plan tasks | v0.1 | Range-locked |
-| D6 | Model provider interface for the cast | v0.5 | Pluggable, Claude by default |
+| D6 | Model provider interface for the cast | v0.5 | Pluggable |
 | D7 | Display name COLD CHAIN, slug `coldchain-ir`. GitHub user `coldchain` and org `cold-chain` exist and are unrelated, so the repo lives under the owner's account. | Before going public | Keep |
 | D8 | Hosting for files over 2 GiB (memory images) | `instrumented` | Undecided |
 | D9 | Seeds versus machine time: baseline length per episode, and how many seeds to launch with (§7.3) | v0.1 | 24-hour baseline for S1E0 and S1E2, one working day for S1E1 |

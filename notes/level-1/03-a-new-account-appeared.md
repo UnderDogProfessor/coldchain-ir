@@ -134,9 +134,6 @@ session created the account and deleted it.
 
 ## Questions
 
-*Answers drafted by Claude from my notes and my two exported logs, at my
-request.*
-
 **1. Account name and creation time?**
 
 svc-backup2, created at **4:36:29 PM** on 2026-10-25 (event 4720). I noted it
