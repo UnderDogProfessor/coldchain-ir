@@ -323,7 +323,9 @@ Check the hash matches the one you wrote down. In Timeline Explorer, open
 `C:\Cases\lab9\csv\lab9-security.csv`, then:
 
 1. Type `5145` in the box under **Event Id**.
-2. Type `10.20.99.50` in the box under **Remote Host**.
+2. Type `10.20.99.50` in the box under **Remote Host**. It's off the right
+   edge of the window at first: scroll right past **Map Description** and
+   **User Name** to find it.
 3. Drag **Payload Data2** up to the grouping bar. That column holds the file
    or folder, shown as `Object: ...`.
 
