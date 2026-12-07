@@ -168,7 +168,8 @@ first, then turn both on, then check:
 auditpol /get /category:"Object Access"
 auditpol /set /subcategory:"File Share" /success:enable /failure:enable
 auditpol /set /subcategory:"Detailed File Share" /success:enable /failure:enable
-auditpol /get /subcategory:"File Share","Detailed File Share"
+auditpol /get /subcategory:"File Share"
+auditpol /get /subcategory:"Detailed File Share"
 ```
 
 Both should say **Success and Failure**. Going back to **rimeport-ready** turns

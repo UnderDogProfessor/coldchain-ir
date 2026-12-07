@@ -134,7 +134,8 @@ Now turn both on, for success and failure, and check again:
 ```
 auditpol /set /subcategory:"File Share" /success:enable /failure:enable
 auditpol /set /subcategory:"Detailed File Share" /success:enable /failure:enable
-auditpol /get /subcategory:"File Share","Detailed File Share"
+auditpol /get /subcategory:"File Share"
+auditpol /get /subcategory:"Detailed File Share"
 ```
 
 Both should now say **Success and Failure**. Write down the time: nothing
@@ -153,8 +154,9 @@ file server. Rimeport's is quiet, so it's fine here.
 To spot the attacker, first see what a real visit looks like. You'll do
 what Dana did in Lab 6.
 
-On **WS-DSP-01**, sign in as `RIMEPORT\dana.reyes` (her password is in your
-password list). Write down the time at each step.
+On **WS-DSP-01**, sign `responder` out if it's still signed in from Part 1.
+Then choose **Other user** and sign in as `RIMEPORT\dana.reyes` (her password
+is in your password list). Write down the time at each step.
 
 1. Open File Explorer, type `\\FS01\Dispatch` in the address bar, and press
    Enter.
@@ -268,9 +270,18 @@ time of your Finance command. Which event ID is it, and what does it say?
 
 📸 **Screenshot 7:** the refused attempt on Finance. Save it as `lab9-7.png`.
 
-Last, open `C:\Shares\Dispatch` on FS01 in File Explorer. Is `test.txt`
-there? Open it in Notepad. The 5145 said a file was written. Only the file
-itself says what's in it.
+Last, look in the folder itself. In the PowerShell window on FS01, list
+Dispatch, read `test.txt` and fingerprint it. **Write down the hash**: it's
+evidence now, so read it rather than opening it in an editor.
+
+```
+Get-ChildItem C:\Shares\Dispatch
+Get-Content C:\Shares\Dispatch\test.txt
+Get-FileHash C:\Shares\Dispatch\test.txt
+```
+
+Is `test.txt` there, and when was it last written? The 5145 said a file was
+written. Only the file itself says what's in it.
 
 Then look at Dana's 5145s from `10.20.20.11` the same way. How many did her
 one visit make, and for which files and folders?
@@ -374,10 +385,10 @@ This lab hasn't been run on the real network yet. These answers come from
 Microsoft's, NetExec's and EvtxECmd's documentation and from the Lab 8 run.
 Wherever yours differs, yours is the evidence: write it down.
 
-**1. Most likely No Auditing for both, then Success and Failure.** Lab 8
-found no 5140s on FS01, which fits both being off. Microsoft's audit policy
-recommendations don't list a Windows default for either, so what FS01
-printed before Part 2 is your answer.
+**1. Most likely No Auditing for both, then Success and Failure.** Lab 8's
+answers took it that file share auditing was off, but nobody checked until
+now. Microsoft's audit policy recommendations don't list a Windows default
+for either, so what FS01 printed before Part 2 is your answer.
 
 **2. No.** Windows writes a record when something happens, and only if the
 setting is on at that moment. Auditing was off during Lab 8, so there's
