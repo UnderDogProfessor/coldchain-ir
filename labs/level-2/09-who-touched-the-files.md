@@ -549,8 +549,8 @@ Spoilers, so finish the lab first.
 
 **Tool bench:** add your comparison to the [tool bench](../tool-bench.md).
 
-**Next:** Lab 10: The new admin, domain-wide, coming next. It's Lab 3 again,
-now on the domain controller.
+**Next:** [Lab 10: The new admin, domain-wide](10-the-new-admin.md). It's Lab 3
+again, now on the domain controller.
 
 ## Sources
 

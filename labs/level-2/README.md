@@ -29,7 +29,7 @@ The labs are numbered across the whole series, so Level 2 starts at 6.
 | 7 | [Password spraying over the network](07-password-spraying.md) | One password against every account from a machine nobody owns: what the file server and the domain controller each wrote down | Ready, tested |
 | 8 | [Moving sideways](08-moving-sideways.md) | Follow one stolen account across machines: where it signed in, what it could see, and how it differs from a real Rimeport PC | Ready, tested |
 | 9 | [Who touched the files](09-who-touched-the-files.md) | Turn on file share auditing, then find which files an attacker read, wrote and was refused, next to a real visit | Ready, tested |
-| 10 | The new admin, domain-wide | Lab 3 again, now on the domain controller | Planned |
+| 10 | [The new admin, domain-wide](10-the-new-admin.md) | Lab 3 again, now on the domain controller: who made a new Domain Admin, from which sign-in, and where it has been used | Written, not yet tested |
 | 11 | Reconstruct the night | Merge several machines' logs into one timeline | Planned |
 
 Do them in order. Each lab is written after the one before has been run on
