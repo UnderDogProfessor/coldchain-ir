@@ -28,7 +28,7 @@ The labs are numbered across the whole series, so Level 2 starts at 6.
 | 6 | [Meet the network](06-meet-the-network.md) | Where one sign-in gets written down: the computer, the domain controller and the file server | Ready, tested |
 | 7 | [Password spraying over the network](07-password-spraying.md) | One password against every account from a machine nobody owns: what the file server and the domain controller each wrote down | Ready, tested |
 | 8 | [Moving sideways](08-moving-sideways.md) | Follow one stolen account across machines: where it signed in, what it could see, and how it differs from a real Rimeport PC | Ready, tested |
-| 9 | [Who touched the files](09-who-touched-the-files.md) | Turn on file share auditing, then find which files an attacker read, wrote and was refused, next to a real visit | Written, not yet tested |
+| 9 | [Who touched the files](09-who-touched-the-files.md) | Turn on file share auditing, then find which files an attacker read, wrote and was refused, next to a real visit | Ready, tested |
 | 10 | The new admin, domain-wide | Lab 3 again, now on the domain controller | Planned |
 | 11 | Reconstruct the night | Merge several machines' logs into one timeline | Planned |
 
@@ -39,6 +39,7 @@ the real network, so the planned ones can still change.
 [Lab 6](https://cyberneticsintern.com/projects/lab-builds-and-writeups/coldchain-ir/level-2/lab-6/),
 [Lab 7](https://cyberneticsintern.com/projects/lab-builds-and-writeups/coldchain-ir/level-2/lab-7/),
 [Lab 8](https://cyberneticsintern.com/projects/lab-builds-and-writeups/coldchain-ir/level-2/lab-8/),
+[Lab 9](https://cyberneticsintern.com/projects/lab-builds-and-writeups/coldchain-ir/level-2/lab-9/),
 the [Level 2 page](https://cyberneticsintern.com/projects/lab-builds-and-writeups/coldchain-ir/level-2/), or the whole [COLD CHAIN series](https://cyberneticsintern.com/projects/lab-builds-and-writeups/coldchain-ir/).
 
 **While the VMs run,** keep the [quick reference](quick-reference.md) open on

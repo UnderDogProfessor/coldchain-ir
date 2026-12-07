@@ -58,6 +58,9 @@ Read it before each lab.
 - [ ] Write each Kali command into your notes **with its time, as you run
   it**. On the Lab 8 run, one command was written down against the wrong
   time.
+- [ ] Run a Kali command again? **Write it down again**, with its new time.
+  On the Lab 9 run, two commands ran twice, and only FS01's records showed
+  it.
 
 **Reading the logs**
 
@@ -65,6 +68,10 @@ Read it before each lab.
   searches down from the selected record.
 - [ ] In Timeline Explorer, filter **Payload Data1** for a name, not **User
   Name**. **Time Created** is in UTC.
+- [ ] In Timeline Explorer, if a column isn't in the grid (**Remote Host** on
+  the Lab 9 run), set the filter with **Edit Filter** at the bottom right.
+  **Unknown code** in Payload Data3 means a record asked for several things:
+  read it in Event Viewer, which names them.
 - [ ] A record at the right time isn't the attacker until the **account** and
   **address** match. On the Lab 8 run, the 4624s on WS-DSP-01 in the attack's
   minute were the PC's own services (SYSTEM, Logon Type 5).

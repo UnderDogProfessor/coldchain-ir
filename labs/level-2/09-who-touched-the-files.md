@@ -6,10 +6,9 @@
 Kali VM, and your notes from [Lab 6](06-meet-the-network.md) and
 [Lab 8](08-moving-sideways.md)
 
-> **Not yet tested.** This lab is written but hasn't been run on the real
-> network yet. Where it says what a record "should" show, that comes from
-> Microsoft's, NetExec's and EvtxECmd's documentation and from the Lab 6 to
-> Lab 8 runs. If yours differs, write down what you saw.
+> **Tested on December 6, 2026,** on the author's Rimeport network, with
+> Kali at `10.20.99.50`. The answers say what the test run showed. If yours
+> differs, write down what you saw.
 
 ## The story
 
@@ -209,6 +208,11 @@ nxc smb 10.20.10.20 -u luis.ferreira -p 'Rimeport2026!' --share Dispatch --put-f
 
 `--put-file` names the file on Kali first, then the name to give it on FS01.
 
+If you run any command here a second time, write it down a second time, with
+its new time. FS01 records every run. On the test run, the upload and the
+Finance attempt each ran twice, and only the second runs were in the
+screenshot.
+
 ### Try Finance
 
 ```
@@ -238,8 +242,9 @@ one, note:
 - **Share Name** (under Share Information)
 
 Match each one to a step in your notes. How many 5140s did `luis.ferreira`
-make from `10.20.99.50`, and for which shares? You may also see records for
-`IPC$`. Note them too.
+make from `10.20.99.50`, and for which shares? You'll also see records for
+`IPC$`: on the test run, every NetExec command opened `IPC$` as well as the
+share it was told to use. Note them too.
 
 📸 **Screenshot 4:** one of `luis.ferreira`'s 5140s from `10.20.99.50`. Save it
 as `lab9-4.png`.
@@ -263,6 +268,9 @@ they write?
 it as `lab9-5.png`.
 
 📸 **Screenshot 6:** the 5145 for `test.txt`. Save it as `lab9-6.png`.
+
+Some of the attacker's 5145s are for `IPC$`, with **Relative Target Name**
+`svcctl`. You'll see why in the answers.
 
 Now find what happened at Finance. Open **Filter Current Log** again, clear
 the event ID box, and under **Keywords** tick **Audit Failure**. Look at the
@@ -323,15 +331,36 @@ Check the hash matches the one you wrote down. In Timeline Explorer, open
 `C:\Cases\lab9\csv\lab9-security.csv`, then:
 
 1. Type `5145` in the box under **Event Id**.
-2. Type `10.20.99.50` in the box under **Remote Host**. It's off the right
-   edge of the window at first: scroll right past **Map Description** and
-   **User Name** to find it.
+2. Filter **Remote Host** for `10.20.99.50`. The column is far to the right,
+   after **Map Description** and **User Name**. On the test run it couldn't
+   be found in the grid, so the filter was built another way: click **Edit
+   Filter** at the bottom right and add **Remote Host**, **Contains**,
+   `10.20.99.50`. The bar at the bottom should then read
+   `[Event Id] = 5145 And [Remote Host] Contains 10.20.99.50`.
 3. Drag **Payload Data2** up to the grouping bar. That column holds the file
    or folder, shown as `Object: ...`.
 
-Each group is one thing the attacker touched, with a count. **Payload Data3**
-shows what they asked to do, and **Payload Data1** the share. Then change
-**Remote Host** to `10.20.20.11` to see Dana's visit the same way.
+Each group is one thing the attacker touched, with a count. **Payload Data1**
+shows the share, and **Payload Data3** what they asked to do. When a record
+asks for more than one thing, Payload Data3 says `Unknown code` and lists raw
+codes, because EvtxECmd's map only translates a code on its own. Event
+Viewer shows the same record with the names. The codes, from EvtxECmd's map:
+
+| Code | Means |
+|---|---|
+| `%%1537` | DELETE |
+| `%%1538` | READ_CONTROL |
+| `%%1541` | SYNCHRONIZE |
+| `%%4416` | ReadData (or ListDirectory) |
+| `%%4417` | WriteData (or AddFile) |
+| `%%4418` | AppendData |
+| `%%4419` | ReadEA |
+| `%%4420` | WriteEA |
+| `%%4423` | ReadAttributes |
+| `%%4424` | WriteAttributes |
+
+Then change the **Remote Host** filter to `10.20.20.11` to see Dana's visit
+the same way.
 
 For these records, the account is in **User Name**. That's different from
 the sign-ins in Labs 6 to 8, where the name was in **Payload Data1**: each
@@ -383,14 +412,16 @@ proves it and number it from 9 on.
 <details>
 <summary><strong>Answers explained</strong> (try first)</summary>
 
-This lab hasn't been run on the real network yet. These answers come from
-Microsoft's, NetExec's and EvtxECmd's documentation and from the Lab 8 run.
-Wherever yours differs, yours is the evidence: write it down.
+These come from the author's test run on December 6, 2026, and from
+Microsoft's, NetExec's and EvtxECmd's documentation. Times are Eastern.
+Timeline Explorer shows the same moments five hours later, in UTC. Wherever
+yours differs, yours is the evidence: write it down.
 
-**1. Most likely No Auditing for both, then Success and Failure.** Lab 8's
-answers took it that file share auditing was off, but nobody checked until
-now. Microsoft's audit policy recommendations don't list a Windows default
-for either, so what FS01 printed before Part 2 is your answer.
+**1. No Auditing for both, then Success and Failure.** On the test run,
+`auditpol` showed every Object Access setting on FS01 as **No Auditing**,
+File Share and Detailed File Share included. After the two `/set` lines,
+both said **Success and Failure**. Lab 8's answers took it that file share
+auditing was off, and this is the first time it was checked.
 
 **2. No.** Windows writes a record when something happens, and only if the
 setting is on at that moment. Auditing was off during Lab 8, so there's
@@ -398,53 +429,87 @@ nothing to find, and nothing can bring it back. What the attacker did in
 Dispatch in Lab 8 stays unknown. That's why responders turn auditing on
 before they need it.
 
-**3. Not yet tested. Expect one for Dispatch for each of the three Dispatch
-commands, and one for Finance, refused.** Microsoft's page for 5140 says it's
-written "once per session", when the folder is first opened. Each NetExec
-command is a new sign-in, so a new session. You may also see 5140s for
-`IPC$`: Microsoft says Windows makes that share for connections to named
-pipes. If your count is different, the same page also says the event is
-written every time a share is accessed: write down what you see.
+**3. Thirteen on the test run, two or three for each of six commands.**
+Event Viewer showed 16 5140s. Dana's visit made the three at 9:19 PM, and
+the other 13 came from `luis.ferreira` at `10.20.99.50`:
 
-**4. `route-plan-north-yard.csv` and `reefer-checks.csv`.** Expect a 5145 for
-each, from `10.20.99.50`, with **ReadData (or ListDirectory)** in
-**Accesses**. For a file, Microsoft says that's the right to read its data.
-Read the event's name carefully: a 5145 says the account **asked for** that
-access and Windows said yes. It doesn't say how much was read. Your Kali
-notes, and the copies on Kali, say the whole file was taken.
+| Time | Kali command | 5140s |
+|---|---|---|
+| 9:21:18 PM | `--share Dispatch --dir` | 2: `IPC$` and Dispatch |
+| 9:21:26 PM | `--get-file` the two CSVs | 3 |
+| 9:23:10 PM | `--put-file test.txt` | 2 |
+| 9:23:21 PM | `--share Finance --dir` | 2, one of them Finance |
+| 9:23:51 PM | `--put-file test.txt`, again | 2 |
+| 9:23:55 PM | `--share Finance --dir`, again | 2 |
 
-**5. Yes: it added `test.txt`.** Expect a 5145 for `test.txt` with **WriteData
-(or AddFile)**. For a file, that's the right to write to it. For a folder,
-it's the right to make a new file in it. The record doesn't say what was
-written. Only the file does: it says `write test`. It's still in Dispatch,
-so Rimeport should keep a copy as evidence before anyone deletes it.
+Microsoft's page for 5140 says both that it's written "once per session"
+and every time a share is accessed. The test run fits the second: the
+download made three in one second. Every command opened `IPC$` as well as
+the share it was told to use. Microsoft says Windows makes `IPC$` for
+connections to named pipes.
 
-**6. Not yet tested.** Look for an **Audit Failure** at the time of your
-Finance command and write down its event ID. Microsoft says 5145 failures are
-written only when access is refused at the **share** level, not by the
-folder's own permissions. The shares script gives share access to Finance
-only to Domain Admins and the Finance team, and Luis is in neither, so
-Windows should refuse him at the share. The refusal shows in **Access Check
-Results** for a 5145, and in the record's **Keywords** as Audit Failure.
+**4. `route-plan-north-yard.csv` and `reefer-checks.csv`, both at 9:21:26
+PM.** One 5145 for each, from `10.20.99.50`, with Access Mask `0x1`:
+**ReadData (or ListDirectory)** and nothing else, granted. For a file,
+Microsoft says that's the right to read its data. Read the event's name
+carefully: a 5145 says the account **asked for** that access and Windows
+said yes. It doesn't say how much was read. Kali's screen and the copies on
+Kali say the whole file was taken.
 
-**7. Not yet tested.** The address is the clearest difference: Dana's
-records come from `10.20.20.11`, her PC, and the attacker's from
-`10.20.99.50`. Then what was touched: Dana opened the folder and one file.
-The attacker listed the folder, took two files, left a new one and tried
-Finance. File Explorer may make more 5145s than you expect for one visit.
-Count them, and note which files and folders it asked for.
+**5. Yes: it added `test.txt`.** The 5145 for `test.txt` at 9:23:10 PM asked
+for **WriteData (or AddFile)**, Access Mask `0x2`, granted. For a file,
+that's the right to write to it. FS01 wrote two 5145s for `test.txt` at
+9:23:10, and two more at 9:23:51 when the upload ran again. The record
+doesn't say what was written. Only the file does: `Get-Content` showed
+`write test`, and its SHA-256 on the test run was
+`6CDFDD8426669AFF5BF2A3A547DC9EE411FA18489979AF390ADEE5AA5C0EEEFF`. That's
+the hash of `write test` followed by a line break, which is what Kali's
+`echo` writes. It's still in Dispatch, so Rimeport should keep a copy as
+evidence before anyone deletes it.
 
-**8. Expect yes.** Grouping by **Payload Data2** puts each file in one row
-with a count, so it's quicker to see everything the attacker touched.
-EvtxECmd's map for 5145 puts the share in **Payload Data1**, the file in
-**Payload Data2**, and the accesses in **Payload Data3**.
+**6. A 5145 Audit Failure.** NetExec printed `STATUS_ACCESS_DENIED`. On FS01,
+the 5145 at 9:23:21 PM has **Keywords: Audit Failure**, Share Name
+`\\*\Finance`, Relative Target Name `\` (the top of the share), and asked
+for **ReadData (or ListDirectory)** and **ReadAttributes**. **Access Check
+Results** says **Not granted** for both. The connection to Finance itself
+was logged as a 5140 at the same second, so the 5140 says they reached the
+share and the 5145 says they were turned away inside it. Microsoft says 5145
+failures are written only when access is refused at the share level. The
+shares script gives share access to Finance only to Domain Admins and the
+Finance team, and Luis is in neither. The second attempt, at 9:23:55, left
+the same kind of record.
 
-**9. Something like:** "This afternoon, a computer that isn't ours
+**7. The address, the rights asked for, and the pipe.**
+
+| | Dana from her PC | The attacker as Luis |
+|---|---|---|
+| Source address | `10.20.20.11` | `10.20.99.50` |
+| The route plan | Notepad asked for READ_CONTROL, SYNCHRONIZE, ReadData, ReadEA and ReadAttributes | NetExec asked for ReadData only |
+| `IPC$` | `srvsvc` | `svcctl`, once per command |
+| What else | the Dispatch folder | the folder list, two files taken, a file left, Finance refused twice |
+
+The `svcctl` records are NetExec checking whether Luis is an administrator.
+After every sign-in, NetExec connects to the `svcctl` pipe and asks the
+Service Control Manager for full access. If it gets it, it prints `Pwn3d!`.
+Luis didn't, but every command left that record, six in all. A real
+person's File Explorer doesn't do that.
+
+**8. Yes.** On the test run, the records opened in Event Viewer (the route
+plan at 9:21:26, `test.txt` at 9:23:10, the Finance refusal at 9:23:21) are
+the same records in Timeline Explorer at 02:21:26, 02:23:10 and 02:23:21
+UTC. Timeline Explorer put 15 of FS01's 33 5145s on `10.20.99.50` and
+grouped them: `svcctl` 6, `test.txt` 4, the top of a share (`\`) 3, and one
+each for the two CSVs. Grouping showed at once what Event Viewer took
+paging to find: the `svcctl` check on every command, and the two commands
+that ran twice. Event Viewer was better at reading each record, because it
+names every access, where Timeline Explorer showed `Unknown code`.
+
+**9. Something like:** "Between 9:21 and 9:24 PM, a computer that isn't ours
 (`10.20.99.50`) used Luis's account to list the Dispatch folder, copy the
-route plan and the reefer checks, and leave a file called `test.txt`, and it
-was turned away from Finance. Reset Luis's password now, keep a copy of
-`test.txt` as evidence, and treat the route plan as seen by someone outside
-Rimeport." Your times and file names come from your notes and records.
+route plan and the reefer checks, and leave a file called `test.txt`, and
+it was refused at Finance twice. Reset Luis's password now, keep `test.txt`
+and FS01's log as evidence, and treat the route plan and reefer checks as
+in someone else's hands."
 
 **What these logs still don't show:** whether anything was opened in Lab 8,
 before auditing was on, and where the copied files went after they left
@@ -477,8 +542,10 @@ FS01.
 - Auditing only records from when it's turned on. Anything before that is
   gone.
 
-**Compare notes:** Shreyas's notes from his own run will be linked here once
-he's run it.
+**Compare notes:** [Shreyas's notes from his own run](../../notes/level-2/09-who-touched-the-files.md).
+Spoilers, so finish the lab first.
+
+**Writeup:** [Lab 9 on cyberneticsintern.com](https://cyberneticsintern.com/projects/lab-builds-and-writeups/coldchain-ir/level-2/lab-9/)
 
 **Tool bench:** add your comparison to the [tool bench](../tool-bench.md).
 
@@ -518,8 +585,12 @@ now on the domain controller.
   <https://www.kali.org/tools/netexec/>
 - EvtxECmd's map for 5140 (account in User Name, address in Remote Host,
   share in Payload Data1): <https://github.com/EricZimmerman/evtx/blob/master/evtx/Maps/Security_Microsoft-Windows-Security-Auditing_5140.map>
+- NetExec's SMB code (after signing in, it opens the `svcctl` pipe and asks
+  the Service Control Manager for full access to decide whether the account
+  is an administrator): <https://github.com/Pennyw0rth/NetExec/blob/main/nxc/protocols/smb.py>
 - EvtxECmd's map for 5145 (share in Payload Data1, file in Payload Data2,
-  accesses in Payload Data3): <https://github.com/EricZimmerman/evtx/blob/master/evtx/Maps/Security_Microsoft-Windows-Security-Auditing_5145.map>
+  accesses in Payload Data3; the names for each `%%` code):
+  <https://github.com/EricZimmerman/evtx/blob/master/evtx/Maps/Security_Microsoft-Windows-Security-Auditing_5145.map>
 - Eric Zimmerman's tools (Timeline Explorer filters, groups and sorts):
   <https://ericzimmerman.github.io/>
 - EvtxECmd on GitHub (`-d`, `--csv`, `--csvf`): <https://github.com/EricZimmerman/evtx>
